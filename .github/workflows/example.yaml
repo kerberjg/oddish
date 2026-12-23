@@ -1,0 +1,35 @@
+name: "example"
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+on:
+  schedule:
+    - cron: "0 12 * * 3"
+  pull_request:
+  pull_request_target:
+    types: [converted_to_draft, ready_for_review]
+  push:
+    branches:
+      - main
+      - develop
+      - "release/**"
+    paths:
+      - "example/**/*.dart"
+      - "example/**/*.yaml"
+      - "**.dart"
+      - "./*.yaml"
+      - .github/workflows/example.yaml
+  release:
+    types: [published]
+
+jobs:
+  example:
+    strategy:
+      matrix:
+        example: [basic, advanced_example]
+    name: ${{ matrix.example }}
+    uses: moonfeather-collective/dart_flutter_ci/.github/workflows/pipeline.yaml@v1
+    with:
+      path: "example/${{ matrix.example }}"
